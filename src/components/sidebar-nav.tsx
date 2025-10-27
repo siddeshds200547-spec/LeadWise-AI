@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BrainCircuit, Cpu, LayoutDashboard, ListTodo, Users } from "lucide-react";
+import { BarChart3, BrainCircuit, Cpu, LayoutDashboard, ListTodo, Users, Target } from "lucide-react";
 import {
   Sidebar,
   SidebarHeader,
@@ -46,10 +46,10 @@ export default function SidebarNav() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-                <BrainCircuit className="h-5 w-5 text-primary-foreground" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Target className="h-5 w-5" />
             </div>
-            <span className="font-headline text-lg font-semibold text-primary">LeadWise AI</span>
+            <span className="font-headline text-lg font-semibold text-primary">LeadSense</span>
         </div>
       </SidebarHeader>
       <SidebarMenu>
