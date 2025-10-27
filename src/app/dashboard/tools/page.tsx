@@ -9,7 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { segmentLeadsByCharacteristics } from "@/ai/flows/segment-leads-by-characteristics";
 import { generateEmailDraft, GenerateEmailDraftOutput } from "@/ai/flows/generate-email-draft";
-import { BrainCircuit, Loader, Mail } from "lucide-react";
+import { analyzeWebsiteConversion, AnalyzeWebsiteConversionOutput } from "@/ai/flows/analyze-website-conversion";
+import { BrainCircuit, Loader, Mail, SearchCode } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const exampleLeadData = [
     { name: "Alex Johnson", company: "Innovate Inc.", industry: "Technology", jobTitle: "Marketing Manager", engagement: 92 },
@@ -34,6 +36,11 @@ export default function AIToolsPage() {
     const [emailGoal, setEmailGoal] = useState("Follow-up on recent activity");
     const [emailDraft, setEmailDraft] = useState<GenerateEmailDraftOutput | null>(null);
     const [isGeneratingEmail, setIsGeneratingEmail] = useState(false);
+    
+    // State for Website Analyzer Tool
+    const [websiteUrl, setWebsiteUrl] = useState("https://www.example.com");
+    const [analysisResult, setAnalysisResult] = useState<AnalyzeWebsiteConversionOutput | null>(null);
+    const [isAnalyzing, setIsAnalyzing] = useState(false);
 
 
     const handleSegmentation = async () => {
@@ -77,6 +84,25 @@ export default function AIToolsPage() {
             setIsGeneratingEmail(false);
         }
     }
+    
+    const handleWebsiteAnalysis = async () => {
+        setIsAnalyzing(true);
+        setAnalysisResult(null);
+        try {
+            const result = await analyzeWebsiteConversion({ websiteUrl });
+            setAnalysisResult(result);
+        } catch (error) {
+            console.error("Error analyzing website:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to analyze website. Please check the URL and try again.",
+            });
+        } finally {
+            setIsAnalyzing(false);
+        }
+    };
+
 
     return (
         <div className="flex flex-col gap-6">
@@ -84,7 +110,7 @@ export default function AIToolsPage() {
                 <h1 className="font-headline text-3xl font-bold tracking-tight">AI Tools</h1>
                 <p className="text-muted-foreground">Leverage AI to enhance your lead management.</p>
             </div>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
                 <Card>
                     <CardHeader>
                         <CardTitle className="font-headline flex items-center gap-2"><BrainCircuit />Automated Lead Segmentation</CardTitle>
@@ -164,6 +190,55 @@ export default function AIToolsPage() {
                                 <div className="grid gap-2">
                                     <Label>Generated Body</Label>
                                     <p className="whitespace-pre-wrap rounded-md border bg-muted p-4 text-sm">{emailDraft.body}</p>
+                                </div>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline flex items-center gap-2"><SearchCode />AI Website Analyzer</CardTitle>
+                        <CardDescription>
+                            Analyze a website for lead generation and conversion strategies.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-6">
+                        <div className="grid gap-2">
+                            <Label htmlFor="website-url">Website URL</Label>
+                            <Input 
+                                id="website-url"
+                                value={websiteUrl}
+                                onChange={(e) => setWebsiteUrl(e.target.value)}
+                                placeholder="https://www.example.com"
+                            />
+                        </div>
+                        <Button onClick={handleWebsiteAnalysis} disabled={isAnalyzing} className="w-fit">
+                            {isAnalyzing ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
+                            Analyze Website
+                        </Button>
+                        {isAnalyzing && (
+                            <div className="space-y-4">
+                                <Skeleton className="h-6 w-1/4" />
+                                <Skeleton className="h-16 w-full" />
+                                <Skeleton className="h-6 w-1/4" />
+                                <Skeleton className="h-16 w-full" />
+                                <Skeleton className="h-6 w-1/4" />
+                                <Skeleton className="h-16 w-full" />
+                            </div>
+                        )}
+                        {analysisResult && (
+                            <div className="grid gap-4">
+                                <div>
+                                    <h3 className="font-semibold text-lg">Strengths</h3>
+                                    <p className="text-muted-foreground text-sm">{analysisResult.strengths}</p>
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold text-lg">Weaknesses</h3>
+                                    <p className="text-muted-foreground text-sm">{analysisResult.weaknesses}</p>
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold text-lg">Suggestions</h3>
+                                    <p className="text-muted-foreground text-sm">{analysisResult.suggestions}</p>
                                 </div>
                             </div>
                         )}
