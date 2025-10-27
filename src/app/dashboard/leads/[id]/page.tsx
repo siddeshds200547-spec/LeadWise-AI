@@ -5,17 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { activities, leads } from "@/lib/data";
-import { Briefcase, Building, Calendar, Mail, Phone, User } from "lucide-react";
+import { Briefcase, Building, Calendar, Mail, Phone, User, Users } from "lucide-react";
 import type { Activity, LeadStatus } from "@/lib/types";
 import { AIAnalysisTab } from "./ai-analysis-tab";
 
 const statusColors: Record<LeadStatus, string> = {
-    'New': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
-    'Contacted': 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300',
-    'Qualified': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
-    'Proposal': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
-    'Won': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
-    'Lost': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
+    'Hot': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
+    'Warm': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
+    'Cold': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
 };
 
 function ActivityTimeline({ leadActivities }: { leadActivities: Activity[] }) {
