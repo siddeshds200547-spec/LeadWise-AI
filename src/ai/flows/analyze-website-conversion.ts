@@ -16,9 +16,18 @@ const AnalyzeWebsiteConversionInputSchema = z.object({
 export type AnalyzeWebsiteConversionInput = z.infer<typeof AnalyzeWebsiteConversionInputSchema>;
 
 const AnalyzeWebsiteConversionOutputSchema = z.object({
-  strengths: z.string().describe('Key strengths of the website\'s lead generation and conversion strategy.'),
-  weaknesses: z.string().describe('Key weaknesses or missed opportunities in the website\'s strategy.'),
-  suggestions: z.string().describe('Actionable suggestions to improve lead capture and conversion rates.'),
+  analysis: z.object({
+    strengths: z.string().describe('Key strengths of the website\'s lead generation and conversion strategy.'),
+    weaknesses: z.string().describe('Key weaknesses or missed opportunities in the website\'s strategy.'),
+    suggestions: z.string().describe('Actionable suggestions to improve lead capture and conversion rates.'),
+  }),
+  scores: z.object({
+      leadCaptureEffectiveness: z.number().min(0).max(100).describe('Score from 0-100 for how effectively the site captures leads.'),
+      valuePropositionClarity: z.number().min(0).max(100).describe('Score from 0-100 for the clarity and compelling nature of the value proposition.'),
+      uxForConversion: z.number().min(0).max(100).describe('Score from 0-100 for how the user experience aids conversion.'),
+      ctaPerformance: z.number().min(0).max(100).describe('Score from 0-100 for the clarity, visibility, and persuasiveness of Calls to Action.'),
+      overallScore: z.number().min(0).max(100).describe('An overall score from 0-100 for the website\'s conversion potential.'),
+  }),
 });
 export type AnalyzeWebsiteConversionOutput = z.infer<typeof AnalyzeWebsiteConversionOutputSchema>;
 
@@ -40,9 +49,11 @@ const prompt = ai.definePrompt({
   3.  **User Experience (UX):** How does the UX contribute to or detract from conversion? (e.g., navigation, mobile experience, clarity).
   4.  **Calls to Action (CTAs):** Are the CTAs clear, visible, and persuasive?
 
-  Based on your analysis, provide a summary of its key strengths, weaknesses, and actionable suggestions for improvement.
+  Based on your analysis, provide:
+  1. A qualitative summary of its key strengths, weaknesses, and actionable suggestions.
+  2. A quantitative scoring (0-100) for each of the four areas above, plus an 'overallScore'.
 
-  Return your analysis as a valid JSON object with 'strengths', 'weaknesses', and 'suggestions' fields.
+  Return your analysis as a valid JSON object.
 `,
 });
 

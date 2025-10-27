@@ -12,6 +12,7 @@ import { generateEmailDraft, GenerateEmailDraftOutput } from "@/ai/flows/generat
 import { analyzeWebsiteConversion, AnalyzeWebsiteConversionOutput } from "@/ai/flows/analyze-website-conversion";
 import { BrainCircuit, Loader, Mail, SearchCode } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 
 const exampleLeadData = [
     { name: "Alex Johnson", company: "Innovate Inc.", industry: "Technology", jobTitle: "Marketing Manager", engagement: 92 },
@@ -21,6 +22,18 @@ const exampleLeadData = [
 ];
 
 const exampleLeadForEmail = { name: "Alex Johnson", company: "Innovate Inc.", jobTitle: "Marketing Manager", recentInteractions: "Visited pricing page, downloaded whitepaper." };
+
+function ScoreDisplay({ label, score }: { label: string, score: number }) {
+    return (
+        <div className="grid gap-2">
+            <div className="flex justify-between items-center">
+                <p className="text-sm font-medium">{label}</p>
+                <p className="text-sm font-bold text-primary">{score}/100</p>
+            </div>
+            <Progress value={score} className="h-2" />
+        </div>
+    )
+}
 
 export default function AIToolsPage() {
     const { toast } = useToast();
@@ -227,18 +240,32 @@ export default function AIToolsPage() {
                             </div>
                         )}
                         {analysisResult && (
-                            <div className="grid gap-4">
-                                <div>
-                                    <h3 className="font-semibold text-lg">Strengths</h3>
-                                    <p className="text-muted-foreground text-sm">{analysisResult.strengths}</p>
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold text-lg">Weaknesses</h3>
-                                    <p className="text-muted-foreground text-sm">{analysisResult.weaknesses}</p>
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold text-lg">Suggestions</h3>
-                                    <p className="text-muted-foreground text-sm">{analysisResult.suggestions}</p>
+                            <div className="grid gap-6">
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="text-xl">Conversion Score</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <ScoreDisplay label="Overall Score" score={analysisResult.scores.overallScore} />
+                                        <ScoreDisplay label="Lead Capture" score={analysisResult.scores.leadCaptureEffectiveness} />
+                                        <ScoreDisplay label="Value Proposition" score={analysisResult.scores.valuePropositionClarity} />
+                                        <ScoreDisplay label="UX for Conversion" score={analysisResult.scores.uxForConversion} />
+                                        <ScoreDisplay label="CTA Performance" score={analysisResult.scores.ctaPerformance} />
+                                    </CardContent>
+                                </Card>
+                                <div className="grid gap-4">
+                                    <div>
+                                        <h3 className="font-semibold text-lg">Strengths</h3>
+                                        <p className="text-muted-foreground text-sm">{analysisResult.analysis.strengths}</p>
+                                    </div>
+                                    <div>
+                                        <h3 className="font-semibold text-lg">Weaknesses</h3>
+                                        <p className="text-muted-foreground text-sm">{analysisResult.analysis.weaknesses}</p>
+                                    </div>
+                                    <div>
+                                        <h3 className="font-semibold text-lg">Suggestions</h3>
+                                        <p className="text-muted-foreground text-sm">{analysisResult.analysis.suggestions}</p>
+                                    </div>
                                 </div>
                             </div>
                         )}
