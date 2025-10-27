@@ -249,7 +249,7 @@ export default function AIToolsPage() {
                 </Card>
                 <Card className="lg:col-span-2">
                     <CardHeader>
-                        <CardTitle className="font-headline flex items-center gap-2"><SearchCode />AI Website Analyzer</CardTitle>
+                        <CardTitle className="font-headline flex items-center gap-2"><SearchCode />Marketing Analyzer</CardTitle>
                         <CardDescription>
                             Analyze a website for lead generation and conversion strategies.
                         </CardDescription>
