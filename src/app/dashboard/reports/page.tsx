@@ -106,18 +106,37 @@ export default function ReportsPage() {
       const { default: jsPDF } = await import("jspdf");
       const { default: html2canvas } = await import("html2canvas");
 
-      const canvas = await html2canvas(input, { scale: 2 });
+      const canvas = await html2canvas(input, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+      });
+
       const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdf = new jsPDF('p', 'mm', 'a4', true);
       const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      
       const canvasWidth = canvas.width;
       const canvasHeight = canvas.height;
-      const ratio = canvasWidth / canvasHeight;
-      const width = pdfWidth;
-      const height = width / ratio;
 
-      pdf.addImage(imgData, 'PNG', 0, 0, width, height);
+      const ratio = canvasWidth / pdfWidth;
+      const imgHeight = canvasHeight / ratio;
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+        heightLeft -= pdfHeight;
+      }
+      
       pdf.save("reports.pdf");
+
     } catch (error) {
       console.error("Failed to download PDF", error);
     } finally {
@@ -144,7 +163,7 @@ export default function ReportsPage() {
             </Button>
         </div>
       </div>
-      <div ref={reportsRef} className="flex flex-col gap-6">
+      <div ref={reportsRef} className="flex flex-col gap-6 p-4 bg-background">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
             <div className="xl:col-span-2">
                 <LeadsChart />
