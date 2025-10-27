@@ -11,9 +11,12 @@ import { segmentLeadsByCharacteristics } from "@/ai/flows/segment-leads-by-chara
 import { generateEmailDraft, GenerateEmailDraftOutput } from "@/ai/flows/generate-email-draft";
 import { analyzeWebsiteConversion, AnalyzeWebsiteConversionOutput } from "@/ai/flows/analyze-website-conversion";
 import { identifyDecisionMakers, IdentifyDecisionMakersOutput } from "@/ai/flows/identify-decision-makers";
-import { BrainCircuit, Loader, Mail, SearchCode, Users } from "lucide-react";
+import { generateAdCopy, GenerateAdCopyOutput } from "@/ai/flows/generate-ad-copy";
+import { BrainCircuit, Loader, Mail, SearchCode, Send, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import { leads } from "@/lib/data";
+import { Badge } from "@/components/ui/badge";
 
 const exampleLeadData = [
     { name: "Alex Johnson", company: "Innovate Inc.", industry: "Technology", jobTitle: "Marketing Manager", engagement: 92 },
@@ -60,6 +63,14 @@ export default function AIToolsPage() {
     const [decisionMakerInput, setDecisionMakerInput] = useState(JSON.stringify(exampleLeadData, null, 2));
     const [decisionMakers, setDecisionMakers] = useState<IdentifyDecisionMakersOutput | null>(null);
     const [isIdentifying, setIsIdentifying] = useState(false);
+
+    // State for Automations
+    const [hotLeadEmail, setHotLeadEmail] = useState<GenerateEmailDraftOutput | null>(null);
+    const [isGeneratingHot, setIsGeneratingHot] = useState(false);
+    const [warmAdCopy, setWarmAdCopy] = useState<GenerateAdCopyOutput | null>(null);
+    const [isGeneratingWarm, setIsGeneratingWarm] = useState(false);
+    const [coldLeadEmail, setColdLeadEmail] = useState<GenerateEmailDraftOutput | null>(null);
+    const [isGeneratingCold, setIsGeneratingCold] = useState(false);
 
 
     const handleSegmentation = async () => {
@@ -141,6 +152,68 @@ export default function AIToolsPage() {
         }
     };
 
+    const handleHotLeadAutomation = async () => {
+        setIsGeneratingHot(true);
+        setHotLeadEmail(null);
+        try {
+            const hotLeads = leads.filter(l => l.segment === 'High-Potential');
+            const targetLead = hotLeads[0] || exampleLeadForEmail;
+            const result = await generateEmailDraft({
+                leadInfo: JSON.stringify(targetLead),
+                emailGoal: "Present a limited-time 15% discount offer to this high-potential lead."
+            });
+            setHotLeadEmail(result);
+        } catch (error) {
+            handleAutomationError(error, "hot lead offer");
+        } finally {
+            setIsGeneratingHot(false);
+        }
+    };
+    
+    const handleWarmLeadAutomation = async () => {
+        setIsGeneratingWarm(true);
+        setWarmAdCopy(null);
+        try {
+            const warmLeads = leads.filter(l => l.segment === 'Needs-Nurturing');
+            const targetLead = warmLeads[0] || exampleLeadForEmail;
+            const result = await generateAdCopy({
+                leadInfo: JSON.stringify(targetLead),
+                goal: "Create a compelling ad to keep our solution top-of-mind for this warm lead."
+            });
+            setWarmAdCopy(result);
+        } catch (error) {
+            handleAutomationError(error, "warm lead ad");
+        } finally {
+            setIsGeneratingWarm(false);
+        }
+    };
+    
+    const handleColdLeadAutomation = async () => {
+        setIsGeneratingCold(true);
+        setColdLeadEmail(null);
+        try {
+            const coldLeads = leads.filter(l => l.segment === 'Low-Priority');
+            const targetLead = coldLeads[0] || exampleLeadForEmail;
+            const result = await generateEmailDraft({
+                leadInfo: JSON.stringify(targetLead),
+                emailGoal: "Send a gentle re-engagement email to this cold lead, reminding them of our value."
+            });
+            setColdLeadEmail(result);
+        } catch (error) {
+            handleAutomationError(error, "cold lead notification");
+        } finally {
+            setIsGeneratingCold(false);
+        }
+    };
+
+    const handleAutomationError = (error: unknown, type: string) => {
+        console.error(`Error generating ${type}:`, error);
+        toast({
+            variant: "destructive",
+            title: "Automation Error",
+            description: `Failed to generate ${type}.`,
+        });
+    }
 
     return (
         <div className="flex flex-col gap-6">
@@ -148,10 +221,108 @@ export default function AIToolsPage() {
                 <h1 className="font-headline text-3xl font-bold tracking-tight">AI Tools</h1>
                 <p className="text-muted-foreground">Leverage AI to enhance your lead management.</p>
             </div>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card className="lg:col-span-2">
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2"><Send />Automation Center</CardTitle>
+                    <CardDescription>
+                        Automatically generate outreach content for different lead segments.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-6">
+                    {/* Hot Leads */}
+                    <div className="flex flex-col md:flex-row items-start gap-4 rounded-lg border p-4">
+                        <div className="flex-1 space-y-1">
+                            <p className="font-medium flex items-center gap-2">
+                                <Badge className="bg-destructive hover:bg-destructive text-destructive-foreground">Hot</Badge>
+                                Discount Offer for Hot Leads
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                Generate a personalized email with a special discount for your most promising leads.
+                            </p>
+                        </div>
+                        <Button onClick={handleHotLeadAutomation} disabled={isGeneratingHot} className="w-full md:w-auto">
+                            {isGeneratingHot ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
+                            Generate Offer
+                        </Button>
+                    </div>
+                     {isGeneratingHot && <Skeleton className="h-24 w-full" />}
+                     {hotLeadEmail && (
+                        <div className="rounded-lg border bg-muted/50 p-4 space-y-4">
+                             <div className="grid gap-2">
+                                <Label>Generated Subject</Label>
+                                <p className="rounded-md border bg-background px-3 py-2 text-sm">{hotLeadEmail.subject}</p>
+                            </div>
+                            <div className="grid gap-2">
+                                <Label>Generated Body</Label>
+                                <p className="whitespace-pre-wrap rounded-md border bg-background p-4 text-sm">{hotLeadEmail.body}</p>
+                            </div>
+                        </div>
+                    )}
+                    {/* Warm Leads */}
+                    <div className="flex flex-col md:flex-row items-start gap-4 rounded-lg border p-4">
+                        <div className="flex-1 space-y-1">
+                            <p className="font-medium flex items-center gap-2">
+                                <Badge className="bg-amber-500 hover:bg-amber-500 text-white">Warm</Badge>
+                                Ad Campaign for Warm Leads
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                Create targeted ad copy to keep your solution top-of-mind for nurturing leads.
+                            </p>
+                        </div>
+                        <Button onClick={handleWarmLeadAutomation} disabled={isGeneratingWarm} className="w-full md:w-auto">
+                           {isGeneratingWarm ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
+                            Generate Ad Copy
+                        </Button>
+                    </div>
+                     {isGeneratingWarm && <Skeleton className="h-24 w-full" />}
+                     {warmAdCopy && (
+                         <div className="rounded-lg border bg-muted/50 p-4 space-y-4">
+                             <div className="grid gap-2">
+                                <Label>Generated Ad Headline</Label>
+                                <p className="rounded-md border bg-background px-3 py-2 text-sm">{warmAdCopy.headline}</p>
+                            </div>
+                            <div className="grid gap-2">
+                                <Label>Generated Ad Body</Label>
+                                <p className="whitespace-pre-wrap rounded-md border bg-background p-4 text-sm">{warmAdCopy.body}</p>
+                            </div>
+                        </div>
+                    )}
+                    {/* Cold Leads */}
+                     <div className="flex flex-col md:flex-row items-start gap-4 rounded-lg border p-4">
+                        <div className="flex-1 space-y-1">
+                             <p className="font-medium flex items-center gap-2">
+                                <Badge className="bg-blue-500 hover:bg-blue-500 text-white">Cold</Badge>
+                                Notification for Cold Leads
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                Send a re-engagement notification to bring cold leads back into the fold.
+                            </p>
+                        </div>
+                        <Button onClick={handleColdLeadAutomation} disabled={isGeneratingCold} className="w-full md:w-auto">
+                            {isGeneratingCold ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                            Generate Notification
+                        </Button>
+                    </div>
+                    {isGeneratingCold && <Skeleton className="h-24 w-full" />}
+                     {coldLeadEmail && (
+                        <div className="rounded-lg border bg-muted/50 p-4 space-y-4">
+                             <div className="grid gap-2">
+                                <Label>Generated Subject</Label>
+                                <p className="rounded-md border bg-background px-3 py-2 text-sm">{coldLeadEmail.subject}</p>
+                            </div>
+                            <div className="grid gap-2">
+                                <Label>Generated Body</Label>
+                                <p className="whitespace-pre-wrap rounded-md border bg-background p-4 text-sm">{coldLeadEmail.body}</p>
+                            </div>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:col-span-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline flex items-center gap-2"><BrainCircuit />Automated Lead Segmentation</CardTitle>
+                        <CardTitle className="font-headline flex items-center gap-2"><Users />Automated Lead Segmentation</CardTitle>
                         <CardDescription>
                             Automatically group leads into targeted segments based on your criteria.
                         </CardDescription>
