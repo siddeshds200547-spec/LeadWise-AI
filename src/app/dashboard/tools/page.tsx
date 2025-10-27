@@ -10,7 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { segmentLeadsByCharacteristics } from "@/ai/flows/segment-leads-by-characteristics";
 import { generateEmailDraft, GenerateEmailDraftOutput } from "@/ai/flows/generate-email-draft";
 import { analyzeWebsiteConversion, AnalyzeWebsiteConversionOutput } from "@/ai/flows/analyze-website-conversion";
-import { BrainCircuit, Loader, Mail, SearchCode } from "lucide-react";
+import { identifyDecisionMakers, IdentifyDecisionMakersOutput } from "@/ai/flows/identify-decision-makers";
+import { BrainCircuit, Loader, Mail, SearchCode, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 
@@ -54,6 +55,11 @@ export default function AIToolsPage() {
     const [websiteUrl, setWebsiteUrl] = useState("https://www.example.com");
     const [analysisResult, setAnalysisResult] = useState<AnalyzeWebsiteConversionOutput | null>(null);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+    // State for Decision Maker Identifier Tool
+    const [decisionMakerInput, setDecisionMakerInput] = useState(JSON.stringify(exampleLeadData, null, 2));
+    const [decisionMakers, setDecisionMakers] = useState<IdentifyDecisionMakersOutput | null>(null);
+    const [isIdentifying, setIsIdentifying] = useState(false);
 
 
     const handleSegmentation = async () => {
@@ -116,6 +122,25 @@ export default function AIToolsPage() {
         }
     };
 
+    const handleIdentifyDecisionMakers = async () => {
+        setIsIdentifying(true);
+        setDecisionMakers(null);
+        try {
+            const leads = JSON.parse(decisionMakerInput);
+            const result = await identifyDecisionMakers({ leads });
+            setDecisionMakers(result);
+        } catch (error) {
+            console.error("Error identifying decision makers:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to identify decision makers. Please check your input data.",
+            });
+        } finally {
+            setIsIdentifying(false);
+        }
+    };
+
 
     return (
         <div className="flex flex-col gap-6">
@@ -123,7 +148,7 @@ export default function AIToolsPage() {
                 <h1 className="font-headline text-3xl font-bold tracking-tight">AI Tools</h1>
                 <p className="text-muted-foreground">Leverage AI to enhance your lead management.</p>
             </div>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <Card>
                     <CardHeader>
                         <CardTitle className="font-headline flex items-center gap-2"><BrainCircuit />Automated Lead Segmentation</CardTitle>
@@ -154,6 +179,12 @@ export default function AIToolsPage() {
                             {isSegmenting ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
                             Segment Leads
                         </Button>
+                        {isSegmenting && (
+                             <div className="space-y-2">
+                                <Skeleton className="h-4 w-1/4" />
+                                <Skeleton className="h-24 w-full" />
+                            </div>
+                        )}
                         {segments && (
                             <div className="grid gap-2">
                                 <Label>Generated Segments</Label>
@@ -194,6 +225,14 @@ export default function AIToolsPage() {
                             {isGeneratingEmail ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
                             Generate Email
                         </Button>
+                        {isGeneratingEmail && (
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-1/4" />
+                                <Skeleton className="h-8 w-full" />
+                                 <Skeleton className="h-4 w-1/4" />
+                                <Skeleton className="h-24 w-full" />
+                            </div>
+                        )}
                         {emailDraft && (
                             <div className="grid gap-4">
                                 <div className="grid gap-2">
@@ -208,27 +247,30 @@ export default function AIToolsPage() {
                         )}
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="lg:col-span-2">
                     <CardHeader>
                         <CardTitle className="font-headline flex items-center gap-2"><SearchCode />AI Website Analyzer</CardTitle>
                         <CardDescription>
                             Analyze a website for lead generation and conversion strategies.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="website-url">Website URL</Label>
-                            <Input 
-                                id="website-url"
-                                value={websiteUrl}
-                                onChange={(e) => setWebsiteUrl(e.target.value)}
-                                placeholder="https://www.example.com"
-                            />
+                    <CardContent className="grid gap-6 md:grid-cols-2">
+                        <div className="grid gap-6">
+                            <div className="grid gap-2">
+                                <Label htmlFor="website-url">Website URL</Label>
+                                <Input 
+                                    id="website-url"
+                                    value={websiteUrl}
+                                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                                    placeholder="https://www.example.com"
+                                />
+                            </div>
+                            <Button onClick={handleWebsiteAnalysis} disabled={isAnalyzing} className="w-fit">
+                                {isAnalyzing ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
+                                Analyze Website
+                            </Button>
                         </div>
-                        <Button onClick={handleWebsiteAnalysis} disabled={isAnalyzing} className="w-fit">
-                            {isAnalyzing ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
-                            Analyze Website
-                        </Button>
+                        <div>
                         {isAnalyzing && (
                             <div className="space-y-4">
                                 <Skeleton className="h-6 w-1/4" />
@@ -267,6 +309,45 @@ export default function AIToolsPage() {
                                         <p className="text-muted-foreground text-sm">{analysisResult.analysis.suggestions}</p>
                                     </div>
                                 </div>
+                            </div>
+                        )}
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline flex items-center gap-2"><Users />Decision-Maker Identifier</CardTitle>
+                        <CardDescription>
+                            Identify key decision-makers from your lead list.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-6">
+                        <div className="grid gap-2">
+                            <Label htmlFor="decision-maker-input">Lead Data (JSON)</Label>
+                            <Textarea 
+                                id="decision-maker-input"
+                                value={decisionMakerInput}
+                                onChange={(e) => setDecisionMakerInput(e.target.value)}
+                                rows={10}
+                                className="font-code"
+                            />
+                        </div>
+                        <Button onClick={handleIdentifyDecisionMakers} disabled={isIdentifying} className="w-fit">
+                            {isIdentifying ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
+                            Identify Decision-Makers
+                        </Button>
+                         {isIdentifying && (
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-1/4" />
+                                <Skeleton className="h-24 w-full" />
+                            </div>
+                        )}
+                        {decisionMakers && (
+                            <div className="grid gap-2">
+                                <Label>Identified Decision-Makers</Label>
+                                <pre className="mt-2 rounded-md bg-muted p-4">
+                                    <code className="text-muted-foreground font-code">{JSON.stringify(decisionMakers.decisionMakers, null, 2)}</code>
+                                </pre>
                             </div>
                         )}
                     </CardContent>
