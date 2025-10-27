@@ -39,7 +39,7 @@ const segmentColors: Record<LeadSegment, string> = {
 
 
 export default function LeadsPage() {
-  const sortedLeads = [...leads].sort((a, b) => new Date(b.lastContact).getTime() - new Date(a.lastContact).getTime());
+  const sortedLeads = [...leads].sort((a, b) => (b.leadScore ?? 0) - (a.leadScore ?? 0));
 
   return (
     <div className="flex flex-col gap-6">
@@ -70,7 +70,6 @@ export default function LeadsPage() {
               <TableRow>
                 <TableHead>Contact</TableHead>
                 <TableHead>Company</TableHead>
-                <TableHead className="hidden md:table-cell">Last Contacted</TableHead>
                 <TableHead className="hidden md:table-cell">Lead Score</TableHead>
                 <TableHead>Segment</TableHead>
                 <TableHead>
@@ -95,10 +94,7 @@ export default function LeadsPage() {
                         </div>
                     </Link>
                   </TableCell>
-                   <TableCell className="hidden md:table-cell">{lead.company}</TableCell>
-                   <TableCell className="hidden md:table-cell">
-                    {format(new Date(lead.lastContact), "MMM d, yyyy")}
-                  </TableCell>
+                   <TableCell>{lead.company}</TableCell>
                   <TableCell className="hidden md:table-cell">
                     <div className="flex items-center gap-2">
                         {lead.leadScore !== null ? (

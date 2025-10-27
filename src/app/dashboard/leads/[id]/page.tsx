@@ -88,7 +88,7 @@ export default function LeadDetailPage({ params }: { params: { id: string } }) {
               </div>
                <div className="flex items-center gap-3">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
-                <span>Created: {new Date(lead.createdDate).toLocaleDateString()}</span>
+                <span>Last Contact: {new Date(lead.lastContact).toLocaleDateString()}</span>
               </div>
             </div>
             <Separator className="my-4" />
