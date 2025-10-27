@@ -232,10 +232,10 @@ export default function AIToolsPage() {
                     {/* Hot Leads */}
                     <div className="flex flex-col md:flex-row items-start gap-4 rounded-lg border p-4">
                         <div className="flex-1 space-y-1">
-                            <p className="font-medium flex items-center gap-2">
+                            <div className="font-medium flex items-center gap-2">
                                 <Badge className="bg-destructive hover:bg-destructive text-destructive-foreground">Hot</Badge>
                                 Discount Offer for Hot Leads
-                            </p>
+                            </div>
                             <p className="text-sm text-muted-foreground">
                                 Generate a personalized email with a special discount for your most promising leads.
                             </p>
@@ -261,10 +261,10 @@ export default function AIToolsPage() {
                     {/* Warm Leads */}
                     <div className="flex flex-col md:flex-row items-start gap-4 rounded-lg border p-4">
                         <div className="flex-1 space-y-1">
-                            <p className="font-medium flex items-center gap-2">
+                            <div className="font-medium flex items-center gap-2">
                                 <Badge className="bg-amber-500 hover:bg-amber-500 text-white">Warm</Badge>
                                 Ad Campaign for Warm Leads
-                            </p>
+                            </div>
                             <p className="text-sm text-muted-foreground">
                                 Create targeted ad copy to keep your solution top-of-mind for nurturing leads.
                             </p>
@@ -290,10 +290,10 @@ export default function AIToolsPage() {
                     {/* Cold Leads */}
                      <div className="flex flex-col md:flex-row items-start gap-4 rounded-lg border p-4">
                         <div className="flex-1 space-y-1">
-                             <p className="font-medium flex items-center gap-2">
+                             <div className="font-medium flex items-center gap-2">
                                 <Badge className="bg-blue-500 hover:bg-blue-500 text-white">Cold</Badge>
                                 Notification for Cold Leads
-                            </p>
+                            </div>
                             <p className="text-sm text-muted-foreground">
                                 Send a re-engagement notification to bring cold leads back into the fold.
                             </p>
@@ -526,4 +526,3 @@ export default function AIToolsPage() {
             </div>
         </div>
     );
-}
