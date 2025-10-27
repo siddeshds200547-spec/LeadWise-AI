@@ -1,9 +1,13 @@
 "use client"
 
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ChartTooltipContent } from "@/components/ui/chart"
-
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
 
 const data = [
   { name: "Jan", total: Math.floor(Math.random() * 50) + 10 },
@@ -20,6 +24,13 @@ const data = [
   { name: "Dec", total: Math.floor(Math.random() * 50) + 10 },
 ]
 
+const chartConfig = {
+  total: {
+    label: "Leads",
+    color: "hsl(var(--primary))",
+  },
+} satisfies ChartConfig
+
 export function LeadsChart() {
   return (
     <Card>
@@ -27,7 +38,7 @@ export function LeadsChart() {
             <CardTitle className="font-headline">Leads This Year</CardTitle>
         </CardHeader>
         <CardContent className="pl-2">
-            <ResponsiveContainer width="100%" height={350}>
+          <ChartContainer config={chartConfig} className="h-[350px] w-full">
             <BarChart data={data}>
                 <XAxis
                 dataKey="name"
@@ -43,14 +54,14 @@ export function LeadsChart() {
                 axisLine={false}
                 tickFormatter={(value) => `${value}`}
                 />
-                <Tooltip 
+                <ChartTooltip 
                     cursor={false}
                     content={<ChartTooltipContent />} 
                     wrapperStyle={{outline: "none"}} 
                 />
-                <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 0, 0]} />
             </BarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
         </CardContent>
     </Card>
   )
