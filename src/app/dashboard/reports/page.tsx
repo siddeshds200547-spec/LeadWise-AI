@@ -15,6 +15,29 @@ import {
 import { ConversionFunnel } from "@/components/dashboard/reports/conversion-funnel";
 import { LeadSourceChart } from "@/components/dashboard/reports/lead-source-chart";
 import { LeadsChart } from "@/components/dashboard/leads-chart";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { leads } from "@/lib/data";
+import type { LeadSegment } from "@/lib/types";
+import Link from "next/link";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+
+const segmentColors: Record<LeadSegment, string> = {
+    'High-Potential': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 border-green-300',
+    'Needs-Nurturing': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 border-blue-300',
+    'Low-Priority': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300 border-yellow-300',
+    'Not Scored': 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 border-gray-300',
+};
 
 
 function DatePickerWithRange({
@@ -101,6 +124,8 @@ export default function ReportsPage() {
         setIsDownloading(false);
     }
   };
+  
+  const sortedLeads = [...leads].sort((a, b) => (b.leadScore ?? 0) - (a.leadScore ?? 0));
 
   return (
     <div className="flex flex-col gap-6">
@@ -119,12 +144,72 @@ export default function ReportsPage() {
             </Button>
         </div>
       </div>
-      <div ref={reportsRef} className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        <div className="xl:col-span-2">
-            <LeadsChart />
+      <div ref={reportsRef} className="flex flex-col gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="xl:col-span-2">
+                <LeadsChart />
+            </div>
+            <LeadSourceChart />
+            <ConversionFunnel />
         </div>
-        <LeadSourceChart />
-        <ConversionFunnel />
+        <Card>
+            <CardHeader>
+                <CardTitle>Lead Details</CardTitle>
+                <CardDescription>
+                    A detailed list of all leads for the selected period.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                    <TableRow>
+                        <TableHead>Contact</TableHead>
+                        <TableHead>Company</TableHead>
+                        <TableHead className="hidden md:table-cell">Lead Score</TableHead>
+                        <TableHead>Segment</TableHead>
+                    </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                    {sortedLeads.map((lead) => (
+                        <TableRow key={lead.id}>
+                        <TableCell>
+                            <Link href={`/dashboard/leads/${lead.id}`} className="flex items-center gap-3 group">
+                                <Avatar className="h-9 w-9">
+                                    <AvatarImage src={lead.avatarUrl} alt={lead.name} />
+                                    <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div className="grid gap-0.5">
+                                    <p className="font-medium group-hover:underline">{lead.name}</p>
+                                    <p className="text-sm text-muted-foreground">
+                                        {lead.email}
+                                    </p>
+                                </div>
+                            </Link>
+                        </TableCell>
+                        <TableCell>{lead.company}</TableCell>
+                        <TableCell className="hidden md:table-cell">
+                            <div className="flex items-center gap-2">
+                                {lead.leadScore !== null ? (
+                                    <>
+                                        <span className="font-medium">{lead.leadScore}</span>
+                                        <Progress value={lead.leadScore} className="h-2 w-24" />
+                                    </>
+                                ) : (
+                                    <span className="text-muted-foreground">-</span>
+                                )}
+                            </div>
+                        </TableCell>
+                        <TableCell>
+                            <Badge className={`border ${segmentColors[lead.segment]}`} variant="outline">
+                            {lead.segment}
+                            </Badge>
+                        </TableCell>
+                        </TableRow>
+                    ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
       </div>
     </div>
   );
