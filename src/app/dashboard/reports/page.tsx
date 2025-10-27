@@ -1,6 +1,6 @@
 "use client"
 
-import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar as CalendarIcon, Download } from "lucide-react";
 import { addDays, format } from "date-fns";
 import * as React from "react";
 import { DateRange } from "react-day-picker";
@@ -15,6 +15,9 @@ import {
 import { ConversionFunnel } from "@/components/dashboard/reports/conversion-funnel";
 import { LeadSourceChart } from "@/components/dashboard/reports/lead-source-chart";
 import { LeadsChart } from "@/components/dashboard/leads-chart";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+
 
 function DatePickerWithRange({
   className,
@@ -32,7 +35,7 @@ function DatePickerWithRange({
             id="date"
             variant={"outline"}
             className={cn(
-              "w-[300px] justify-start text-left font-normal",
+              "w-full sm:w-[300px] justify-start text-left font-normal",
               !date && "text-muted-foreground"
             )}
           >
@@ -67,18 +70,49 @@ function DatePickerWithRange({
 }
 
 export default function ReportsPage() {
+  const reportsRef = React.useRef<HTMLDivElement>(null);
+
+  const handleDownloadPdf = () => {
+    const input = reportsRef.current;
+    if (input) {
+      html2canvas(input, { scale: 2 }).then((canvas) => {
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const width = pdfWidth;
+        const height = width / ratio;
+
+        let position = 0;
+        
+        pdf.addImage(imgData, 'PNG', 0, position, width, height);
+
+        pdf.save("reports.pdf");
+      });
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 className="font-headline text-3xl font-bold tracking-tight">
                 Reports
             </h1>
             <p className="text-muted-foreground">Analyze your lead performance and trends.</p>
         </div>
-        <DatePickerWithRange />
+        <div className="flex flex-col sm:flex-row gap-2">
+            <DatePickerWithRange />
+            <Button onClick={handleDownloadPdf}>
+                <Download className="mr-2 h-4 w-4" />
+                Download PDF
+            </Button>
+        </div>
       </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <div ref={reportsRef} className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <div className="xl:col-span-2">
             <LeadsChart />
         </div>
