@@ -15,8 +15,6 @@ import {
 import { ConversionFunnel } from "@/components/dashboard/reports/conversion-funnel";
 import { LeadSourceChart } from "@/components/dashboard/reports/lead-source-chart";
 import { LeadsChart } from "@/components/dashboard/leads-chart";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
 
 
 function DatePickerWithRange({
@@ -71,27 +69,36 @@ function DatePickerWithRange({
 
 export default function ReportsPage() {
   const reportsRef = React.useRef<HTMLDivElement>(null);
+  const [isDownloading, setIsDownloading] = React.useState(false);
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     const input = reportsRef.current;
-    if (input) {
-      html2canvas(input, { scale: 2 }).then((canvas) => {
-        const imgData = canvas.toDataURL("image/png");
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        const ratio = canvasWidth / canvasHeight;
-        const width = pdfWidth;
-        const height = width / ratio;
+    if (!input) {
+      return;
+    }
+    
+    setIsDownloading(true);
 
-        let position = 0;
-        
-        pdf.addImage(imgData, 'PNG', 0, position, width, height);
+    try {
+      const { default: jsPDF } = await import("jspdf");
+      const { default: html2canvas } = await import("html2canvas");
 
-        pdf.save("reports.pdf");
-      });
+      const canvas = await html2canvas(input, { scale: 2 });
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      const ratio = canvasWidth / canvasHeight;
+      const width = pdfWidth;
+      const height = width / ratio;
+
+      pdf.addImage(imgData, 'PNG', 0, 0, width, height);
+      pdf.save("reports.pdf");
+    } catch (error) {
+      console.error("Failed to download PDF", error);
+    } finally {
+        setIsDownloading(false);
     }
   };
 
@@ -106,9 +113,9 @@ export default function ReportsPage() {
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
             <DatePickerWithRange />
-            <Button onClick={handleDownloadPdf}>
+            <Button onClick={handleDownloadPdf} disabled={isDownloading}>
                 <Download className="mr-2 h-4 w-4" />
-                Download PDF
+                {isDownloading ? "Downloading..." : "Download PDF"}
             </Button>
         </div>
       </div>
