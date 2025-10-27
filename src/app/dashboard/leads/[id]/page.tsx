@@ -6,13 +6,14 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { activities, leads } from "@/lib/data";
 import { Briefcase, Building, Calendar, Mail, Phone, User, Users } from "lucide-react";
-import type { Activity, LeadStatus } from "@/lib/types";
+import type { Activity, LeadSegment } from "@/lib/types";
 import { AIAnalysisTab } from "./ai-analysis-tab";
 
-const statusColors: Record<LeadStatus, string> = {
-    'Hot Potential': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-    'Warm Potential': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
-    'Cold Potential': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+const segmentColors: Record<LeadSegment, string> = {
+    'High-Potential': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 border-green-300',
+    'Needs-Nurturing': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 border-blue-300',
+    'Low-Priority': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300 border-yellow-300',
+    'Not Scored': 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 border-gray-300',
 };
 
 function ActivityTimeline({ leadActivities }: { leadActivities: Activity[] }) {
@@ -64,7 +65,7 @@ export default function LeadDetailPage({ params }: { params: { id: string } }) {
             </Avatar>
             <CardTitle className="font-headline text-2xl">{lead.name}</CardTitle>
             <p className="text-muted-foreground">{lead.jobTitle}</p>
-            <Badge className={`mt-2 border-transparent ${statusColors[lead.status]}`}>{lead.status}</Badge>
+            <Badge className={`mt-2 border-transparent ${segmentColors[lead.segment]}`}>{lead.segment}</Badge>
           </CardHeader>
           <CardContent className="text-sm">
             <Separator className="my-4" />
@@ -93,7 +94,7 @@ export default function LeadDetailPage({ params }: { params: { id: string } }) {
             <Separator className="my-4" />
             <div className="grid gap-2">
                 <h3 className="font-semibold">Lead Score</h3>
-                <p className="text-4xl font-bold text-primary">{lead.leadScore}</p>
+                <p className="text-4xl font-bold text-primary">{lead.leadScore ?? '-'}</p>
             </div>
           </CardContent>
         </Card>

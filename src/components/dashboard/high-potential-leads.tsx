@@ -8,7 +8,8 @@ import { Badge } from "../ui/badge";
 
 export function HighPotentialLeads() {
   const highPotentialLeads = [...leads]
-    .sort((a, b) => b.leadScore - a.leadScore)
+    .filter(lead => lead.leadScore !== null)
+    .sort((a, b) => (b.leadScore ?? 0) - (a.leadScore ?? 0))
     .slice(0, 5);
 
   return (

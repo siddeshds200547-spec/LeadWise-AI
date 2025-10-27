@@ -77,7 +77,7 @@ export function AIAnalysisTab({ lead }: AIAnalysisTabProps) {
               Automatically score this lead based on various factors.
             </CardDescription>
           </div>
-          <Button onClick={handleGenerateScore} disabled={isScoring}>
+          <Button onClick={handleGenerateScore} disabled={isScoring || lead.leadScore === null}>
             {isScoring ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
             Generate Score
           </Button>
@@ -99,8 +99,12 @@ export function AIAnalysisTab({ lead }: AIAnalysisTabProps) {
             </div>
           )}
           {!isScoring && !leadScore && (
-            <div className="text-center text-muted-foreground py-8">
-                <p>Click 'Generate Score' to get an AI-powered score and rationale.</p>
+             <div className="text-center text-muted-foreground py-8">
+                 {lead.leadScore !== null ? (
+                    <p>Click 'Generate Score' to get an updated AI-powered score and rationale.</p>
+                 ): (
+                    <p>This lead has not been scored yet. Click 'Generate Score' to get an AI-powered score.</p>
+                 )}
             </div>
           )}
         </CardContent>

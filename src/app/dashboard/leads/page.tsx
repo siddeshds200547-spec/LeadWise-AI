@@ -25,13 +25,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Progress } from "@/components/ui/progress";
 import { leads } from "@/lib/data";
-import type { LeadStatus } from "@/lib/types";
+import type { LeadSegment } from "@/lib/types";
+import { format } from 'date-fns';
 
-const statusColors: Record<LeadStatus, string> = {
-    'Hot Potential': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-    'Warm Potential': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
-    'Cold Potential': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+const segmentColors: Record<LeadSegment, string> = {
+    'High-Potential': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 border-green-300',
+    'Needs-Nurturing': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 border-blue-300',
+    'Low-Priority': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300 border-yellow-300',
+    'Not Scored': 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 border-gray-300',
 };
 
 
@@ -65,10 +68,11 @@ export default function LeadsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Contact</TableHead>
+                <TableHead>Company</TableHead>
+                <TableHead className="hidden md:table-cell">Last Contacted</TableHead>
                 <TableHead className="hidden md:table-cell">Lead Score</TableHead>
-                <TableHead className="hidden md:table-cell">Last Contact</TableHead>
+                <TableHead>Segment</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
                 </TableHead>
@@ -91,16 +95,26 @@ export default function LeadsPage() {
                         </div>
                     </Link>
                   </TableCell>
+                   <TableCell className="hidden md:table-cell">{lead.company}</TableCell>
+                   <TableCell className="hidden md:table-cell">
+                    {format(new Date(lead.lastContact), "MMM d, yyyy")}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    <div className="flex items-center gap-2">
+                        {lead.leadScore !== null ? (
+                            <>
+                                <span className="font-medium">{lead.leadScore}</span>
+                                <Progress value={lead.leadScore} className="h-2 w-24" />
+                            </>
+                        ) : (
+                            <span className="text-muted-foreground">-</span>
+                        )}
+                    </div>
+                  </TableCell>
                   <TableCell>
-                    <Badge className={`border-transparent ${statusColors[lead.status]}`}>
-                      {lead.status}
+                    <Badge className={`border ${segmentColors[lead.segment]}`} variant="outline">
+                      {lead.segment}
                     </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <Badge variant="secondary" className="text-base">{lead.leadScore}</Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {new Date(lead.lastContact).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

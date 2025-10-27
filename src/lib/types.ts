@@ -1,4 +1,4 @@
-export type LeadStatus = 'Hot Potential' | 'Warm Potential' | 'Cold Potential';
+export type LeadSegment = 'High-Potential' | 'Needs-Nurturing' | 'Low-Priority' | 'Not Scored';
 
 export type Lead = {
   id: string;
@@ -7,8 +7,8 @@ export type Lead = {
   company: string;
   jobTitle: string;
   phone: string;
-  leadScore: number;
-  status: LeadStatus;
+  leadScore: number | null;
+  segment: LeadSegment;
   lastContact: string;
   avatarUrl: string;
   source: string;
