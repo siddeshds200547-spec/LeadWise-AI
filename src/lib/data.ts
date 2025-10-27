@@ -1,9 +1,15 @@
-import type { Lead, Task, Activity } from './types';
+import type { Lead, Task, Activity, LeadStatus } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const avatarUrls = PlaceHolderImages.filter(img => img.id.startsWith('avatar')).map(img => img.imageUrl);
 
-export const leads: Lead[] = [
+const getStatusFromScore = (score: number): LeadStatus => {
+  if (score > 80) return 'Hot Potential';
+  if (score > 60) return 'Warm Potential';
+  return 'Cold Potential';
+};
+
+const rawLeads: Omit<Lead, 'status'>[] = [
   {
     id: '1',
     name: 'Alex Johnson',
@@ -12,7 +18,6 @@ export const leads: Lead[] = [
     jobTitle: 'Marketing Manager',
     phone: '123-456-7890',
     leadScore: 92,
-    status: 'Hot',
     lastContact: '2024-07-22T10:00:00Z',
     avatarUrl: avatarUrls[0] || '',
     source: 'Website',
@@ -26,7 +31,6 @@ export const leads: Lead[] = [
     jobTitle: 'Sales Director',
     phone: '234-567-8901',
     leadScore: 88,
-    status: 'Hot',
     lastContact: '2024-07-21T14:30:00Z',
     avatarUrl: avatarUrls[1] || '',
     source: 'Referral',
@@ -40,7 +44,6 @@ export const leads: Lead[] = [
     jobTitle: 'CTO',
     phone: '345-678-9012',
     leadScore: 75,
-    status: 'Warm',
     lastContact: '2024-07-20T11:00:00Z',
     avatarUrl: avatarUrls[2] || '',
     source: 'LinkedIn',
@@ -54,7 +57,6 @@ export const leads: Lead[] = [
     jobTitle: 'Art Director',
     phone: '456-789-0123',
     leadScore: 65,
-    status: 'Cold',
     lastContact: '2024-07-23T09:00:00Z',
     avatarUrl: avatarUrls[3] || '',
     source: 'Advertisement',
@@ -68,7 +70,6 @@ export const leads: Lead[] = [
     jobTitle: 'Data Analyst',
     phone: '567-890-1234',
     leadScore: 45,
-    status: 'Cold',
     lastContact: '2024-06-30T16:00:00Z',
     avatarUrl: avatarUrls[4] || '',
     source: 'Website',
@@ -82,7 +83,6 @@ export const leads: Lead[] = [
     jobTitle: 'CEO',
     phone: '678-901-2345',
     leadScore: 95,
-    status: 'Hot',
     lastContact: '2024-07-15T12:00:00Z',
     avatarUrl: avatarUrls[5] || '',
     source: 'Partner',
@@ -96,7 +96,6 @@ export const leads: Lead[] = [
     jobTitle: 'Operations Manager',
     phone: '789-012-3456',
     leadScore: 81,
-    status: 'Warm',
     lastContact: '2024-07-22T15:00:00Z',
     avatarUrl: avatarUrls[6] || '',
     source: 'Trade Show',
@@ -110,13 +109,18 @@ export const leads: Lead[] = [
     jobTitle: 'Project Manager',
     phone: '890-123-4567',
     leadScore: 79,
-    status: 'Warm',
     lastContact: '2024-07-23T11:30:00Z',
     avatarUrl: avatarUrls[7] || '',
     source: 'Website',
     createdDate: '2024-07-21T16:00:00Z'
   }
 ];
+
+export const leads: Lead[] = rawLeads.map(lead => ({
+  ...lead,
+  status: getStatusFromScore(lead.leadScore),
+}));
+
 
 export const tasks: Task[] = [
   { id: '1', title: 'Follow up with Alex Johnson', leadId: '1', leadName: 'Alex Johnson', dueDate: '2024-07-24', status: 'Pending' },

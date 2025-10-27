@@ -10,9 +10,9 @@ import type { Activity, LeadStatus } from "@/lib/types";
 import { AIAnalysisTab } from "./ai-analysis-tab";
 
 const statusColors: Record<LeadStatus, string> = {
-    'Hot': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-    'Warm': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
-    'Cold': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+    'Hot Potential': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
+    'Warm Potential': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
+    'Cold Potential': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
 };
 
 function ActivityTimeline({ leadActivities }: { leadActivities: Activity[] }) {

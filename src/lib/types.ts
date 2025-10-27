@@ -1,4 +1,4 @@
-export type LeadStatus = 'Hot' | 'Warm' | 'Cold';
+export type LeadStatus = 'Hot Potential' | 'Warm Potential' | 'Cold Potential';
 
 export type Lead = {
   id: string;
