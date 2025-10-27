@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { segmentLeadsByCharacteristics } from "@/ai/flows/segment-leads-by-characteristics";
-import { BrainCircuit, Loader } from "lucide-react";
+import { generateEmailDraft, GenerateEmailDraftOutput } from "@/ai/flows/generate-email-draft";
+import { BrainCircuit, Loader, Mail } from "lucide-react";
 
 const exampleLeadData = [
     { name: "Alex Johnson", company: "Innovate Inc.", industry: "Technology", jobTitle: "Marketing Manager", engagement: 92 },
@@ -17,15 +18,26 @@ const exampleLeadData = [
     { name: "Jane Smith", company: "Creative Co.", industry: "Marketing", jobTitle: "Art Director", engagement: 65 },
 ];
 
+const exampleLeadForEmail = { name: "Alex Johnson", company: "Innovate Inc.", jobTitle: "Marketing Manager", recentInteractions: "Visited pricing page, downloaded whitepaper." };
+
 export default function AIToolsPage() {
     const { toast } = useToast();
+    
+    // State for Segmentation Tool
     const [leadData, setLeadData] = useState(JSON.stringify(exampleLeadData, null, 2));
     const [criteria, setCriteria] = useState("Segment leads by industry. Create a 'High Engagement' segment for leads with engagement over 80.");
     const [segments, setSegments] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isSegmenting, setIsSegmenting] = useState(false);
+
+    // State for Email Generator Tool
+    const [emailLeadInfo, setEmailLeadInfo] = useState(JSON.stringify(exampleLeadForEmail, null, 2));
+    const [emailGoal, setEmailGoal] = useState("Follow-up on recent activity");
+    const [emailDraft, setEmailDraft] = useState<GenerateEmailDraftOutput | null>(null);
+    const [isGeneratingEmail, setIsGeneratingEmail] = useState(false);
+
 
     const handleSegmentation = async () => {
-        setIsLoading(true);
+        setIsSegmenting(true);
         setSegments(null);
         try {
             const result = await segmentLeadsByCharacteristics({
@@ -41,9 +53,30 @@ export default function AIToolsPage() {
                 description: "Failed to segment leads. Please check your input data.",
             });
         } finally {
-            setIsLoading(false);
+            setIsSegmenting(false);
         }
     };
+
+    const handleEmailGeneration = async () => {
+        setIsGeneratingEmail(true);
+        setEmailDraft(null);
+        try {
+            const result = await generateEmailDraft({
+                leadInfo: emailLeadInfo,
+                emailGoal: emailGoal
+            });
+            setEmailDraft(result);
+        } catch(error) {
+            console.error("Error generating email:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to generate email. Please check your input data.",
+            });
+        } finally {
+            setIsGeneratingEmail(false);
+        }
+    }
 
     return (
         <div className="flex flex-col gap-6">
@@ -51,46 +84,92 @@ export default function AIToolsPage() {
                 <h1 className="font-headline text-3xl font-bold tracking-tight">AI Tools</h1>
                 <p className="text-muted-foreground">Leverage AI to enhance your lead management.</p>
             </div>
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline">Automated Lead Segmentation</CardTitle>
-                    <CardDescription>
-                        Automatically group leads into targeted segments based on your criteria.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="lead-data">Lead Data (JSON)</Label>
-                        <Textarea 
-                            id="lead-data"
-                            value={leadData}
-                            onChange={(e) => setLeadData(e.target.value)}
-                            rows={10}
-                            className="font-code"
-                        />
-                    </div>
-                     <div className="grid gap-2">
-                        <Label htmlFor="criteria">Segmentation Criteria</Label>
-                        <Input 
-                            id="criteria"
-                            value={criteria}
-                            onChange={(e) => setCriteria(e.target.value)}
-                        />
-                    </div>
-                    <Button onClick={handleSegmentation} disabled={isLoading} className="w-fit">
-                        {isLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
-                        Segment Leads
-                    </Button>
-                    {segments && (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline flex items-center gap-2"><BrainCircuit />Automated Lead Segmentation</CardTitle>
+                        <CardDescription>
+                            Automatically group leads into targeted segments based on your criteria.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label>Generated Segments</Label>
-                            <pre className="mt-2 rounded-md bg-muted p-4">
-                                <code className="text-muted-foreground font-code">{segments}</code>
-                            </pre>
+                            <Label htmlFor="lead-data">Lead Data (JSON)</Label>
+                            <Textarea 
+                                id="lead-data"
+                                value={leadData}
+                                onChange={(e) => setLeadData(e.target.value)}
+                                rows={10}
+                                className="font-code"
+                            />
                         </div>
-                    )}
-                </CardContent>
-            </Card>
+                        <div className="grid gap-2">
+                            <Label htmlFor="criteria">Segmentation Criteria</Label>
+                            <Input 
+                                id="criteria"
+                                value={criteria}
+                                onChange={(e) => setCriteria(e.target.value)}
+                            />
+                        </div>
+                        <Button onClick={handleSegmentation} disabled={isSegmenting} className="w-fit">
+                            {isSegmenting ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
+                            Segment Leads
+                        </Button>
+                        {segments && (
+                            <div className="grid gap-2">
+                                <Label>Generated Segments</Label>
+                                <pre className="mt-2 rounded-md bg-muted p-4">
+                                    <code className="text-muted-foreground font-code">{segments}</code>
+                                </pre>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline flex items-center gap-2"><Mail />AI-Powered Email Generator</CardTitle>
+                        <CardDescription>
+                            Generate personalized email drafts for your leads in seconds.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-6">
+                        <div className="grid gap-2">
+                            <Label htmlFor="email-lead-info">Lead Info (JSON)</Label>
+                            <Textarea 
+                                id="email-lead-info"
+                                value={emailLeadInfo}
+                                onChange={(e) => setEmailLeadInfo(e.target.value)}
+                                rows={10}
+                                className="font-code"
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="email-goal">Email Goal</Label>
+                            <Input 
+                                id="email-goal"
+                                value={emailGoal}
+                                onChange={(e) => setEmailGoal(e.target.value)}
+                            />
+                        </div>
+                        <Button onClick={handleEmailGeneration} disabled={isGeneratingEmail} className="w-fit">
+                            {isGeneratingEmail ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
+                            Generate Email
+                        </Button>
+                        {emailDraft && (
+                            <div className="grid gap-4">
+                                <div className="grid gap-2">
+                                    <Label>Generated Subject</Label>
+                                    <p className="rounded-md border bg-muted px-3 py-2 text-sm">{emailDraft.subject}</p>
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label>Generated Body</Label>
+                                    <p className="whitespace-pre-wrap rounded-md border bg-muted p-4 text-sm">{emailDraft.body}</p>
+                                </div>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
         </div>
     );
 }

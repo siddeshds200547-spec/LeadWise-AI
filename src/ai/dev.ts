@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/predict-lead-conversion.ts';
 import '@/ai/flows/generate-lead-score.ts';
 import '@/ai/flows/segment-leads-by-characteristics.ts';
+import '@/ai/flows/generate-email-draft.ts';
