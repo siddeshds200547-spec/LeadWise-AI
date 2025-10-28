@@ -1,3 +1,4 @@
+import Chatbot from "@/components/chatbot";
 import Header from "@/components/header";
 import SidebarNav from "@/components/sidebar-nav";
 import {
@@ -20,6 +21,7 @@ export default function DashboardLayout({
             <main className="flex-1 p-4 md:p-6">{children}</main>
           </SidebarInset>
         </div>
+        <Chatbot />
       </div>
     </SidebarProvider>
   );
