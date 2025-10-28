@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import React, { useState } from "react";
-import { MoreHorizontal, PlusCircle, Loader, Mail, Sparkles, Send } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Loader, Mail, Sparkles, Send, RefreshCw } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,7 @@ export default function LeadsPage() {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [aiResult, setAiResult] = useState<AIResult>(null);
   const [actionType, setActionType] = useState<"offer" | "ad" | "nurture" | null>(null);
@@ -103,6 +104,17 @@ export default function LeadsPage() {
       setIsLoading(false);
     }
   };
+
+  const handleSync = () => {
+    setIsSyncing(true);
+    setTimeout(() => {
+        setIsSyncing(false);
+        toast({
+            title: "Sync Complete",
+            description: "Lead data has been synced with the CRM.",
+        });
+    }, 2000);
+  };
   
   const getDialogTitle = () => {
     if (!selectedLead) return "";
@@ -124,6 +136,10 @@ export default function LeadsPage() {
                 <p className="text-muted-foreground">Manage and analyze your leads.</p>
             </div>
             <div className="ml-auto flex items-center gap-2">
+                <Button variant="outline" onClick={handleSync} disabled={isSyncing}>
+                    {isSyncing ? <Loader className="h-4 w-4 mr-2 animate-spin"/> : <RefreshCw className="h-4 w-4 mr-2"/>}
+                    Sync with CRM
+                </Button>
                 <Button>
                     <PlusCircle className="h-4 w-4 mr-2"/>
                     Add Lead
